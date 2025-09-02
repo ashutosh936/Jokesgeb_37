@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HassiTohPassi - Hindi Jokes Generator</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Baloo 2 (for a playful Hindi font) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        // Set theme on initial load
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+
+    <style>
+        /* Custom styles for a polished UI/UX */
+        body {
+            font-family: 'Baloo 2', cursive;
+        }
+        
+        /* Custom scrollbar for a modern look */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        /* Animation for content appearing */
+        .content-enter {
+            animation: fadeInScaleUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+        
+        @keyframes fadeInScaleUp {
+            0% {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        /* Button hover animation */
+        .btn-hover-effect {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .btn-hover-effect:hover {
+            transform: scale(1.05);
+        }
+        .btn-hover-effect:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="bg-amber-100 dark:bg-gray-900 min-h-screen flex items-center justify-center p-4 transition-colors duration-300">
+    
+    <!-- Theme Toggle Button -->
+    <button id="theme-toggle" class="fixed top-4 right-4 p-2 rounded-full bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm text-gray-700 dark:text-gray-300 hover:bg-white dark:hover:bg-gray-700 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-amber-100 dark:focus:ring-offset-gray-900 focus:ring-orange-500">
+        <svg id="theme-toggle-dark-icon" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+        <svg id="theme-toggle-light-icon" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+    </button>
+
+    <!-- Main Application Container -->
+    <main class="w-full max-w-2xl mx-auto text-center">
+        <!-- Header -->
+        <header class="mb-8">
+            <h1 class="text-6xl md:text-7xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-600 dark:from-amber-400 dark:to-orange-500 mb-2">HassiTohPassi</h1>
+            <p class="text-xl text-gray-600 dark:text-gray-400">The Ultimate Hindi Jokes Generator 😂</p>
+        </header>
+
+        <!-- Joke Display Container -->
+        <div id="jokeContainer" class="min-h-[250px] flex items-center justify-center bg-white/60 dark:bg-gray-800/40 backdrop-blur-lg rounded-3xl shadow-lg p-8 mb-8 transition-all duration-300">
+            <!-- Joke content, loader, or error message will be injected here -->
+        </div>
+
+        <!-- New Joke Button -->
+        <button id="newJokeBtn" class="btn-hover-effect text-white bg-gradient-to-br from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 dark:from-amber-500 dark:to-orange-600 dark:hover:from-amber-600 dark:hover:to-orange-700 font-bold rounded-full text-2xl px-10 py-5 shadow-xl focus:outline-none focus:ring-4 focus:ring-orange-300 dark:focus:ring-orange-800">
+            Naya Chutkula!
+        </button>
+    </main>
+
+    <textarea id="copyHelper" style="opacity: 0; position: absolute; pointer-events: none;"></textarea>
+
+    <script>
+        // --- DOM Element References ---
+        const jokeContainer = document.getElementById('jokeContainer');
+        const newJokeBtn = document.getElementById('newJokeBtn');
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+        const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+        const copyHelper = document.getElementById('copyHelper');
+
+        const JOKE_API_URL = 'https://cors.gemini.ai/https://hindi-jokes-api.onrender.com/jokes/random';
+        
+        // --- Fallback Jokes ---
+        const fallbackJokes = [
+            "टीचर: तुम कल स्कूल क्यों नहीं आये थे?\nबच्चा: जी वो, कल मेरे घर में पूजा थी।\nटीचर: अच्छा तो परसों क्यों नहीं आये थे?\nबच्चा: जी परसों मेरे घर पूजा थी।",
+            "संता: यार मैं तो परेशान हो गया हूं, मेरी बीवी हमेशा अपने मायके जाने की बात करती है।\nबंता: मेरी भी।\nसंता: क्या तुम्हारी बीवी भी?\nबंता: नहीं, तुम्हारी बीवी।",
+            "पप्पू: पापा, क्या मैं भगवान की तरह दिखता हूं?\nपापा: नहीं बेटा, ऐसा क्यों पूछ रहे हो?\nपप्पू: क्योंकि मैं कहीं भी जाता हूं, तो सब यही कहते हैं, 'हे भगवान, तुम फिर आ गए!'",
+            "एक आदमी डॉक्टर के पास गया।\nआदमी: डॉक्टर साहब, मुझे चलने में दिक्कत हो रही है।\nडॉक्टर: कब से?\nआदमी: जबसे मैंने अपनी चप्पलें उल्टी पहनी हैं।"
+        ];
+
+        // --- Event Listeners ---
+        document.addEventListener('DOMContentLoaded', init);
+        newJokeBtn.addEventListener('click', fetchJoke);
+        themeToggleBtn.addEventListener('click', toggleTheme);
+        
+        // --- Initialization ---
+        function init() {
+            updateThemeIcons();
+            fetchJoke(); // Fetch a joke on initial load
+        }
+        
+        // --- Theme Management ---
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+            updateThemeIcons();
+        }
+
+        function updateThemeIcons() {
+            if (document.documentElement.classList.contains('dark')) {
+                themeToggleLightIcon.classList.remove('hidden');
+                themeToggleDarkIcon.classList.add('hidden');
+            } else {
+                themeToggleLightIcon.classList.add('hidden');
+                themeToggleDarkIcon.classList.remove('hidden');
+            }
+        }
+        
+        // --- Joke Fetching and Display ---
+        async function fetchJoke() {
+            jokeContainer.innerHTML = createLoadingSpinner();
+            newJokeBtn.disabled = true;
+
+            try {
+                const response = await fetch(JOKE_API_URL);
+                if (!response.ok) {
+                    throw new Error('Network response was not ok.');
+                }
+                const data = await response.json();
+                
+                if (data && data.jokeContent) {
+                    displayJoke(data.jokeContent);
+                } else {
+                    throw new Error('Invalid joke format from API.');
+                }
+
+            } catch (error) {
+                console.error("Fetch error, showing fallback joke:", error);
+                displayFallbackJoke();
+            } finally {
+                newJokeBtn.disabled = false;
+            }
+        }
+
+        function displayJoke(jokeText, isFallback = false) {
+            const fallbackMessage = isFallback ? `<p class="text-sm text-gray-500 dark:text-gray-400 mb-4">(Oops! Network slow hai. Here's a classic!)</p>` : '';
+            
+            const jokeHTML = `
+                <div class="content-enter w-full">
+                    ${fallbackMessage}
+                    <p class="text-2xl md:text-3xl font-semibold text-gray-800 dark:text-gray-100 whitespace-pre-line leading-relaxed">
+                        ${jokeText}
+                    </p>
+                    <button id="copyJokeBtn" class="mt-6 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-semibold py-2 px-4 rounded-full text-sm hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">
+                        Copy Karo
+                    </button>
+                </div>
+            `;
+            jokeContainer.innerHTML = jokeHTML;
+            
+            document.getElementById('copyJokeBtn').addEventListener('click', () => {
+                copyJokeToClipboard(jokeText, document.getElementById('copyJokeBtn'));
+            });
+        }
+
+        function displayFallbackJoke() {
+            const randomIndex = Math.floor(Math.random() * fallbackJokes.length);
+            const joke = fallbackJokes[randomIndex];
+            displayJoke(joke, true);
+        }
+
+        // --- Utility Functions ---
+        function copyJokeToClipboard(text, buttonElement) {
+            copyHelper.value = text;
+            copyHelper.select();
+            document.execCommand('copy');
+            
+            buttonElement.innerText = 'Copied! ✅';
+            setTimeout(() => {
+                buttonElement.innerText = 'Copy Karo';
+            }, 2000);
+        }
+
+        function createLoadingSpinner() {
+            return `<div class="text-orange-500 dark:text-amber-400">
+                        <svg class="animate-spin h-12 w-12 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <p class="mt-4 text-lg font-semibold">Chutkula aa raha hai...</p>
+                    </div>`;
+        }
+    </script>
+</body>
+</html>
+
